@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { loadUserById } from '../features/profile/profileSlice';
+import { loadUserById, changeUserName } from '../features/profile/profileSlice';
 
 export default function UserCard() {
   const [input, setInput] = useState('');
@@ -14,7 +14,8 @@ export default function UserCard() {
   const handleLoad = () => {
     const id = Number(input);
 
-   
+    if (!id || id < 1 || id > 10) return;
+
     dispatch(loadUserById(id));
   };
 
@@ -30,6 +31,14 @@ export default function UserCard() {
       />
 
       <button onClick={handleLoad}>Load user</button>
+
+      {user && (
+        <button
+          onClick={() => dispatch(changeUserName('Updated Name'))}
+        >
+          Change name
+        </button>
+      )}
 
       {loading && <p>Loading...</p>}
 

@@ -8,15 +8,13 @@ export const loadUserById = createAsyncThunk(
         `https://jsonplaceholder.typicode.com/users/${id}`
       );
 
-      const data = await res.json();
-
-      
-      if (!data || !data.id) {
+      if (!res.ok) {
         return rejectWithValue(`Error not found user id: ${id}`);
       }
 
+      const data = await res.json();
       return data;
-    } catch (err) {
+    } catch {
       return rejectWithValue('Error: network request failed');
     }
   }
@@ -29,7 +27,15 @@ const profileSlice = createSlice({
     loading: false,
     error: null,
   },
-  reducers: {},
+
+  reducers: {
+    changeUserName: (state, action) => {
+      if (state.user) {
+        state.user.name = action.payload;
+      }
+    },
+  },
+
   extraReducers: (builder) => {
     builder
       .addCase(loadUserById.pending, (state) => {
@@ -43,9 +49,10 @@ const profileSlice = createSlice({
       })
       .addCase(loadUserById.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || 'Something went wrong';
+        state.error = action.payload;
       });
   },
 });
 
+export const { changeUserName } = profileSlice.actions;
 export default profileSlice.reducer;
